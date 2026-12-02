@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10213b">
+<title>Generator Master Prompt MPI 2.0</title>
+<style>
+:root{
+  --bg:#f3f6fb;--surface:#fff;--surface-2:#f7f9fc;--text:#17243b;--muted:#62718a;
+  --line:#dce4ef;--primary:#3158c9;--primary-dark:#2445a8;--accent:#12a58a;
+  --danger:#c53d52;--warning:#a56c10;--shadow:0 12px 34px rgba(24,45,81,.08);
+  --radius:18px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.topbar{background:linear-gradient(120deg,#10213b,#1b3970 60%,#3158c9);color:#fff;padding:26px max(20px,calc((100% - 1200px)/2)) 30px}
+.topbar-inner{max-width:1200px;margin:auto}
+.brandline{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.logo{width:42px;height:42px;border-radius:13px;background:#ffffff1c;display:grid;place-items:center;font-size:22px;border:1px solid #ffffff36}
+.eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:11px;font-weight:800;color:#b9cafa}
+h1{font-size:clamp(25px,4vw,38px);line-height:1.12;margin:0 0 9px}
+.topbar p{max-width:820px;margin:0;color:#dce7ff}
+.version{display:inline-flex;align-items:center;gap:6px;margin-top:16px;background:#ffffff1c;border:1px solid #ffffff38;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700}
+.wrap{max-width:1200px;margin:24px auto;padding:0 18px 50px}
+.layout{display:grid;grid-template-columns:245px minmax(0,1fr);gap:20px;align-items:start}
+.sidebar{position:sticky;top:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px;box-shadow:var(--shadow)}
+.navbtn{width:100%;border:0;background:transparent;text-align:left;padding:11px 12px;border-radius:11px;color:var(--muted);display:flex;align-items:center;gap:10px;font-weight:650;margin:2px 0}
+.navbtn:hover{background:var(--surface-2);color:var(--text)}
+.navbtn.active{background:#edf2ff;color:var(--primary)}
+.navnum{font-size:11px;background:#e9eef6;padding:3px 7px;border-radius:7px;color:inherit}
+.side-note{margin:12px 5px 2px;padding:12px;border-radius:12px;background:#f2f7ff;color:#51637f;font-size:12px}
+.content{min-width:0}
+.panel{display:none;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow);margin-bottom:18px}
+.panel.active{display:block}
+.panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:20px}
+.panel h2{font-size:22px;line-height:1.25;margin:0 0 5px}
+.panel-head p{margin:0;color:var(--muted);font-size:13px}
+.kicker{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--primary);font-weight:800;margin-bottom:7px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.field{min-width:0}
+.field.full{grid-column:1/-1}
+label{display:block;font-weight:700;font-size:13px;margin:0 0 6px}
+.hint{display:block;color:var(--muted);font-size:12px;margin-top:5px}
+input[type=text],input[type=number],input[type=url],select,textarea{
+ width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;color:var(--text);outline:none;transition:.15s
+}
+textarea{min-height:88px;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:#7692ed;box-shadow:0 0 0 3px #3158c91a}
+.section-divider{border:0;border-top:1px solid var(--line);margin:21px 0}
+.actions{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.btn{border:1px solid var(--line);background:#fff;color:var(--text);border-radius:10px;padding:9px 13px;font-weight:700;font-size:13px}
+.btn:hover{background:#f5f7fb}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn.primary:hover{background:var(--primary-dark)}
+.btn.soft{background:#edf2ff;border-color:#dce5ff;color:var(--primary)}
+.btn.danger{color:var(--danger);border-color:#f0cbd2;background:#fff8f9}
+.btn.small{padding:6px 9px;font-size:12px}
+.badge{display:inline-flex;padding:4px 8px;border-radius:999px;font-size:11px;font-weight:800;background:#edf2ff;color:var(--primary)}
+.badge.green{background:#e7f7f2;color:#087a64}
+.badge.amber{background:#fff4df;color:#93600d}
+.notice{border:1px solid #dce7fa;background:#f4f8ff;border-radius:12px;padding:13px 15px;color:#435775;font-size:13px}
+.notice strong{color:#233e72}
+.cp-card,.tp-card,.iktp-card{border:1px solid var(--line);border-radius:14px;padding:15px;background:#fff;margin-top:12px}
+.cp-card{border-left:4px solid var(--primary)}
+.tp-card{margin-left:16px;background:#fafbfe;border-left:3px solid #9aabd9}
+.iktp-card{margin-left:16px;background:#fff;border-left:3px solid #20a58a}
+.cp-card.collapsed>.grid,.cp-card.collapsed>.tps,.cp-card.collapsed>.actions{display:none}
+.tp-card.collapsed>.grid,.tp-card.collapsed>.iktps,.tp-card.collapsed>.actions{display:none}
+.card-top{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:12px}
+.card-title{font-weight:800;font-size:14px}
+.card-tools{display:flex;gap:6px;flex-wrap:wrap}
+.card-count{color:var(--muted);font-size:11px}
+.checkbox-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.check-item{display:flex;align-items:flex-start;gap:9px;padding:11px;border:1px solid var(--line);border-radius:11px;background:#fff}
+.check-item input{margin-top:4px;accent-color:var(--primary)}
+.check-item b{display:block;font-size:13px}
+.check-item small{display:block;color:var(--muted);font-size:11px}
+.choice-row{display:flex;flex-wrap:wrap;gap:9px}
+.choice{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px}
+.choice input{accent-color:var(--primary)}
+.metric-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.metric{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:13px}
+.metric strong{display:block;font-size:23px;line-height:1.1}
+.metric span{font-size:11px;color:var(--muted)}
+.output-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.output-tab{border:1px solid var(--line);border-radius:9px;background:#fff;padding:8px 12px;font-size:13px;font-weight:750}
+.output-tab.active{background:#edf2ff;border-color:#cbd8ff;color:var(--primary)}
+.output-area{width:100%;min-height:420px;font:12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;background:#101a2c;color:#e3ebfc;border:1px solid #263956;border-radius:12px;padding:16px;white-space:pre;overflow:auto}
+.stage-list{display:grid;gap:10px;margin:14px 0}
+.stage-card{padding:13px;border:1px solid var(--line);border-radius:12px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.stage-card strong{display:block;font-size:13px}
+.stage-card span{font-size:12px;color:var(--muted)}
+.hidden{display:none!important}
+.footer{color:var(--muted);font-size:12px;text-align:center;padding:20px 0}
+.progress{height:6px;background:#e8edf5;border-radius:99px;overflow:hidden;margin-top:12px}
+.progress>span{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.sidebar{position:relative;top:0;display:flex;overflow:auto;gap:4px}.navbtn{white-space:nowrap;width:auto;flex:0 0 auto}.side-note{display:none}.grid.three{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.topbar{padding:22px 18px}.wrap{padding:0 12px 35px;margin:14px auto}.panel{padding:17px}.grid,.grid.three,.checkbox-grid{grid-template-columns:1fr}.metric-row{grid-template-columns:repeat(2,minmax(0,1fr))}.tp-card,.iktp-card{margin-left:7px}.panel-head{display:block}.panel-head .actions{margin-top:12px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+ <div class="topbar-inner">
+  <div class="brandline"><div class="logo">✦</div><div><div class="eyebrow">Perancang pembelajaran digital</div><strong>SMAKERS RATU · Toolkit Guru</strong></div></div>
+  <h1>Generator Master Prompt MPI</h1>
+  <p>Susun spesifikasi Multimedia Pembelajaran Interaktif yang terarah, terukur, dan siap dikembangkan menggunakan berbagai platform AI.</p>
+  <div class="version">VERSI 2.0 <span>•</span> MULTI-PLATFORM <span>•</span> CP → TP → IKTP</div>
+ </div>
+</header>
+<div class="wrap">
+ <div class="layout">
+  <aside class="sidebar" aria-label="Navigasi formulir">
+   <button class="navbtn active" data-panel="identitas"><span class="navnum">01</span> Identitas proyek</button>
+   <button class="navbtn" data-panel="struktur"><span class="navnum">02</span> Struktur CP–TP–IKTP</button>
+   <button class="navbtn" data-panel="asesmen"><span class="navnum">03</span> Asesmen & soal</button>
+   <button class="navbtn" data-panel="pedagogis"><span class="navnum">04</span> Desain pedagogis</button>
+   <button class="navbtn" data-panel="opsional"><span class="navnum">05</span> Fitur opsional</button>
+   <button class="navbtn" data-panel="hasil"><span class="navnum">06</span> Hasil master prompt</button>
+   <div class="side-note">Data tersimpan otomatis di browser ini. Ekspor JSON untuk memindahkan konfigurasi ke perangkat lain.</div>
+  </aside>
+  <main class="content">
+   <section class="panel active" id="panel-identitas">
+    <div class="panel-head"><div><div class="kicker">Langkah 01</div><h2>Identitas dan target pengembangan</h2><p>Tentukan konteks pembelajaran dan platform AI yang akan menerima prompt.</p></div><span class="badge green">Inti proyek</span></div>
+    <div class="grid">
+     <div class="field"><label for="subject">Mata pelajaran *</label><input id="subject" type="text" placeholder="Contoh: Koding dan Kecerdasan Artifisial"></div>
+     <div class="field"><label for="phase">Fase / jenjang</label><input id="phase" type="text" placeholder="Contoh: Fase E / SMA"></div>
+     <div class="field"><label for="className">Kelas</label><input id="className" type="text" placeholder="Contoh: X-3 dan X-4"></div>
+     <div class="field"><label for="school">Nama sekolah *</label><input id="school" type="text" value="SMA Negeri 1 Kersana"></div>
+     <div class="field"><label for="teacher">Nama guru</label><input id="teacher" type="text" placeholder="Nama lengkap dan gelar"></div>
+     <div class="field"><label for="year">Tahun ajaran</label><input id="year" type="text" placeholder="Contoh: 2026/2027"></div>
+     <div class="field"><label for="mpiTitle">Judul / tema MPI *</label><input id="mpiTitle" type="text" placeholder="Contoh: Algoritma dan Pemrograman Lanjut"></div>
+     <div class="field"><label for="language">Bahasa utama</label><select id="language"><option>Bahasa Indonesia</option><option>Bahasa Inggris</option><option>Bilingual Indonesia–Inggris</option></select></div>
+     <div class="field full"><label for="description">Deskripsi singkat proyek</label><textarea id="description" placeholder="Tuliskan gambaran materi, karakteristik murid, atau konteks khusus yang perlu dipahami AI."></textarea></div>
+    </div>
+    <hr class="section-divider">
+    <div class="grid">
+     <div class="field"><label for="platform">Target platform AI *</label><select id="platform">
+      <option value="all">Universal — sesuaikan untuk semua platform</option>
+      <option value="aistudio">Google AI Studio — Build mode</option>
+      <option value="canva">Canva Code</option>
+      <option value="gemini">Gemini Canvas</option>
+      <option value="chatgpt">ChatGPT</option>
+     </select><span class="hint">Instruksi teknis di dalam prompt akan disesuaikan dengan pilihan ini.</span></div>
+     <div class="field"><label for="complexity">Tingkat kompleksitas</label><select id="complexity"><option value="medium">Menengah — direkomendasikan</option><option value="simple">Sederhana</option><option value="advanced">Lanjut</option></select></div>
+     <div class="field"><label for="delivery">Bentuk hasil yang diharapkan</label><select id="delivery"><option value="web">Aplikasi web responsif</option><option value="prototype">Prototipe interaktif</option><option value="presentation">Presentasi interaktif</option><option value="flexible">Rekomendasikan format terbaik</option></select></div>
+     <div class="field"><label for="hosting">Rencana penggunaan / publikasi</label><select id="hosting"><option value="github">GitHub Pages / hosting statis</option><option value="canva">Publikasi melalui Canva</option><option value="cloud">Hosting web / cloud</option><option value="local">Penggunaan lokal/offline</option><option value="unsure">Belum ditentukan — minta rekomendasi</option></select></div>
+     <div class="field full"><label for="logo">URL logo sekolah (opsional)</label><input id="logo" type="url" placeholder="https://..."><span class="hint">Jika tidak tersedia, instruksikan AI menyediakan placeholder logo yang mudah diganti.</span></div>
+    </div>
+    <div class="actions" style="margin-top:20px"><button class="btn primary" data-goto="struktur">Lanjut: Struktur CP–TP–IKTP →</button></div>
+   </section>
+
+   <section class="panel" id="panel-struktur">
+    <div class="panel-head"><div><div class="kicker">Langkah 02</div><h2>Struktur pembelajaran CP–TP–IKTP</h2><p>Bab/CP dapat memiliki beberapa Subbab/TP, dan setiap TP dapat memiliki beberapa Anak Subbab/IKTP.</p></div><span class="badge">Struktur dinamis</span></div>
+    <div class="notice"><strong>Catatan penggunaan:</strong> Dalam generator ini, Bab dipakai sebagai wadah/label CP, Subbab sebagai wadah/label TP, dan Anak Subbab sebagai IKTP. Isi rumusan CP, TP, dan IKTP sesuai dokumen kurikulum yang digunakan. Judul/topik dan rumusan kompetensi disediakan sebagai kolom terpisah.</div>
+    <div class="metric-row" style="margin-top:16px">
+     <div class="metric"><strong id="countCp">0</strong><span>Bab / CP</span></div>
+     <div class="metric"><strong id="countTp">0</strong><span>Subbab / TP</span></div>
+     <div class="metric"><strong id="countIktp">0</strong><span>Anak Subbab / IKTP</span></div>
+     <div class="metric"><strong id="suggestedQ">0</strong><span>Saran jumlah soal</span></div>
+    </div>
+    <div class="field"><label for="sourcePolicy">Kebijakan sumber materi</label><select id="sourcePolicy"><option value="strict">Utamakan dokumen yang saya unggah; jangan mengarang isi sumber</option><option value="guided">Dokumen utama, boleh dilengkapi referensi tepercaya dengan penanda sumber</option><option value="open">Boleh mengembangkan dari pengetahuan dan referensi eksternal, tetap verifikasi fakta</option></select></div>
+    <div class="field" style="margin-top:13px"><label for="sourceNotes">Catatan dokumen sumber</label><textarea id="sourceNotes" placeholder="Contoh: PDF buku bab 2, modul ajar, ATP, gambar/diagram, atau sumber lain yang akan dilampirkan saat memakai prompt."></textarea><span class="hint">Generator ini tidak mengunggah atau membaca dokumen. Lampirkan dokumen sumber ke platform AI saat menjalankan prompt.</span></div>
+    <div id="structureRoot"></div>
+    <div class="actions" style="margin-top:16px"><button class="btn primary" id="addCp">＋ Tambah Bab / CP</button><button class="btn" id="expandAll">Buka semua bagian</button><button class="btn" id="collapseAll">Tutup semua bagian</button></div>
+    <div class="actions" style="margin-top:20px"><button class="btn" data-goto="identitas">← Kembali</button><button class="btn primary" data-goto="asesmen">Lanjut: Asesmen →</button></div>
+   </section>
+
+   <section class="panel" id="panel-asesmen">
+    <div class="panel-head"><div><div class="kicker">Langkah 03</div><h2>Konfigurasi kuis dan evaluasi</h2><p>Atur bentuk soal, distribusi, tingkat kognitif, dan standar umpan balik.</p></div><span class="badge">Terhubung dengan IKTP</span></div>
+    <div class="notice">Jumlah soal dapat ditentukan manual atau dihitung dari jumlah IKTP × alokasi soal per indikator. Hasil hitung adalah rekomendasi, bukan kewajiban.</div>
+    <div class="grid three" style="margin-top:17px">
+     <div class="field"><label for="qPerIktp">Soal per IKTP (saran)</label><input id="qPerIktp" type="number" min="0" max="20" value="2"></div>
+     <div class="field"><label for="totalMode">Metode penentuan jumlah</label><select id="totalMode"><option value="manual">Jumlah manual per bentuk soal</option><option value="suggested">Gunakan rekomendasi berdasarkan IKTP</option></select></div>
+     <div class="field"><label for="quizTime">Durasi evaluasi (menit)</label><input id="quizTime" type="number" min="0" value="30"></div>
+    </div>
+    <div class="field" style="margin-top:17px"><label>Jumlah soal per bentuk</label></div>
+    <div class="grid three">
+     <div class="field"><label for="qSingle">Pilihan ganda tunggal</label><input id="qSingle" type="number" min="0" value="10"></div>
+     <div class="field"><label for="qMultiple">Pilihan ganda kompleks</label><input id="qMultiple" type="number" min="0" value="5"></div>
+     <div class="field"><label for="qTf">Benar / salah</label><input id="qTf" type="number" min="0" value="5"></div>
+     <div class="field"><label for="qMatch">Menjodohkan</label><input id="qMatch" type="number" min="0" value="3"></div>
+     <div class="field"><label for="qShort">Isian singkat</label><input id="qShort" type="number" min="0" value="2"></div>
+     <div class="field"><label for="qEssay">Uraian</label><input id="qEssay" type="number" min="0" value="2"></div>
+    </div>
+    <div class="metric-row" style="margin-top:17px">
+     <div class="metric"><strong id="totalQuestions">27</strong><span>Total soal manual</span></div>
+     <div class="metric"><strong id="suggestedTotal">0</strong><span>Rekomendasi soal</span></div>
+     <div class="metric"><strong id="durationLabel">30</strong><span>Durasi menit</span></div>
+     <div class="metric"><strong id="scoreTotal">100</strong><span>Target nilai maksimum</span></div>
+    </div>
+    <div class="grid">
+     <div class="field"><label for="cognitive">Komposisi tingkat kognitif</label><select id="cognitive"><option value="hots">Prioritaskan HOTS (C4–C6), tetap sesuai karakter materi</option><option value="balanced">Seimbang C1–C6 sesuai kebutuhan</option><option value="basic">Fondasi C1–C3 lebih dominan</option><option value="custom">Atur proporsi melalui instruksi tambahan</option></select></div>
+     <div class="field"><label for="difficulty">Komposisi kesulitan</label><select id="difficulty"><option value="mixed">Campuran mudah, sedang, dan sulit</option><option value="easy">Lebih banyak soal mudah</option><option value="medium">Lebih banyak soal sedang</option><option value="hard">Lebih banyak soal menantang</option></select></div>
+     <div class="field"><label for="feedback">Umpan balik</label><select id="feedback"><option value="detailed">Pembahasan setiap jawaban benar dan salah</option><option value="brief">Umpan balik singkat disertai alasan</option><option value="adaptive">Umpan balik adaptif sesuai kesalahan murid</option></select></div>
+     <div class="field"><label for="evaluationMode">Mode pengerjaan</label><select id="evaluationMode"><option value="practice">Latihan — boleh mengulang dan melihat pembahasan</option><option value="test">Evaluasi — batas waktu dan satu kali pengumpulan</option><option value="both">Sediakan mode latihan dan evaluasi</option></select></div>
+    </div>
+    <div class="field" style="margin-top:15px"><label for="assessmentNotes">Ketentuan khusus asesmen</label><textarea id="assessmentNotes" placeholder="Contoh: setiap soal diberi label IKTP, skor otomatis, soal diacak, tampilkan rekap per indikator, jangan tampilkan kunci sebelum selesai."></textarea></div>
+    <div class="actions" style="margin-top:20px"><button class="btn" data-goto="struktur">← Kembali</button><button class="btn primary" data-goto="pedagogis">Lanjut: Pedagogis →</button></div>
+   </section>
+
+   <section class="panel" id="panel-pedagogis">
+    <div class="panel-head"><div><div class="kicker">Langkah 04</div><h2>Standar pedagogis MPI</h2><p>Komponen inti pedagogis akan selalu dimasukkan ke master prompt.</p></div><span class="badge green">Termasuk otomatis</span></div>
+    <div class="notice"><strong>Standar inti aktif:</strong> keterkaitan CP–TP–IKTP, Deep Learning, aktivitas memahami–mengaplikasi–merefleksi, pembelajaran berkesadaran–bermakna–menggembirakan, HOTS, literasi-numerasi, diferensiasi, umpan balik, remedial, pengayaan, dan refleksi.</div>
+    <div style="margin-top:18px"><label>Penekanan pengalaman belajar</label>
+     <div class="checkbox-grid">
+      <label class="check-item"><input type="checkbox" checked disabled><span><b>Memahami</b><small>Membangun konsep dan pengetahuan awal</small></span></label>
+      <label class="check-item"><input type="checkbox" checked disabled><span><b>Mengaplikasi</b><small>Menerapkan konsep pada situasi nyata</small></span></label>
+      <label class="check-item"><input type="checkbox" checked disabled><span><b>Merefleksi</b><small>Menilai proses dan hasil belajar</small></span></label>
+      <label class="check-item"><input type="checkbox" checked disabled><span><b>Berkesadaran</b><small>Mengembangkan kesadaran tujuan belajar</small></span></label>
+      <label class="check-item"><input type="checkbox" checked disabled><span><b>Bermakna</b><small>Menghubungkan materi dengan konteks murid</small></span></label>
+      <label class="check-item"><input type="checkbox" checked disabled><span><b>Menggembirakan</b><small>Mendorong keterlibatan dan rasa ingin tahu</small></span></label>
+     </div>
+    </div>
+    <hr class="section-divider">
+    <div class="grid">
+     <div class="field"><label for="learningModel">Pendekatan / model pembelajaran</label><select id="learningModel"><option value="recommend">AI memilih model paling sesuai dan memberi alasan</option><option value="pbl">Problem-Based Learning</option><option value="pjbl">Project-Based Learning</option><option value="inquiry">Inquiry / Discovery Learning</option><option value="cooperative">Cooperative Learning</option><option value="blended">Blended Learning</option><option value="mixed">Kombinasi beberapa pendekatan</option></select></div>
+     <div class="field"><label for="learningPace">Kemandirian belajar</label><select id="learningPace"><option value="guided">Terbimbing dengan petunjuk bertahap</option><option value="independent">Mandiri dengan navigasi yang fleksibel</option><option value="adaptive">Adaptif berdasarkan respons murid</option></select></div>
+    </div>
+    <div class="field" style="margin-top:14px"><label for="pedagogyNotes">Konteks pedagogis tambahan</label><textarea id="pedagogyNotes" placeholder="Contoh: kemampuan awal murid, miskonsepsi umum, konteks lokal, kebutuhan aksesibilitas, atau karakteristik khusus kelas."></textarea></div>
+    <div class="actions" style="margin-top:20px"><button class="btn" data-goto="asesmen">← Kembali</button><button class="btn primary" data-goto="opsional">Lanjut: Fitur opsional →</button></div>
+   </section>
+
+   <section class="panel" id="panel-opsional">
+    <div class="panel-head"><div><div class="kicker">Langkah 05</div><h2>Fitur lanjutan (opsional)</h2><p>Pilih hanya fitur yang relevan dengan tujuan dan ruang lingkup MPI.</p></div><span class="badge amber">Dapat dipilih</span></div>
+    <div class="checkbox-grid">
+     <label class="check-item"><input type="checkbox" name="advanced" value="games"><span><b>Game edukasi</b><small>Tantangan, misi, poin, dan level</small></span></label>
+     <label class="check-item"><input type="checkbox" name="advanced" value="simulation"><span><b>Simulasi / laboratorium virtual</b><small>Eksperimen konsep dan manipulasi variabel</small></span></label>
+     <label class="check-item"><input type="checkbox" name="advanced" value="coding"><span><b>Editor kode / coding playground</b><small>Menulis dan mencoba kode dengan aman</small></span></label>
+     <label class="check-item"><input type="checkbox" name="advanced" value="flowchart"><span><b>Flowchart interaktif</b><small>Menyusun dan menguji alur algoritma</small></span></label>
+     <label class="check-item"><input type="checkbox" name="advanced" value="adaptive"><span><b>Kuis adaptif</b><small>Tingkat soal berubah sesuai performa</small></span></label>
+     <label class="check-item"><input type="checkbox" name="advanced" value="analytics"><span><b>Analitik hasil belajar</b><small>Rekap nilai dan capaian per IKTP</small></span></label>
+     <label class="check-item"><input type="checkbox" name="advanced" value="progress"><span><b>Progres dan portofolio murid</b><small>Catatan aktivitas dan hasil pekerjaan</small></span></label>
+     <label class="check-item"><input type="checkbox" name="advanced" value="leaderboard"><span><b>Leaderboard / gamifikasi</b><small>Peringkat dan penghargaan positif</small></span></label>
+     <label class="check-item"><input type="checkbox" name="advanced" value="video"><span><b>Video pembelajaran</b><small>Integrasi video dengan kontrol belajar</small></span></label>
+     <label class="check-item"><input type="checkbox" name="advanced" value="worksheet"><span><b>E-LKPD interaktif</b><small>Lembar kerja dengan respons langsung</small></span></label>
+     <label class="check-item"><input type="checkbox" name="advanced" value="accessibility"><span><b>Aksesibilitas lanjutan</b><small>Kontras, ukuran teks, navigasi keyboard</small></span></label>
+     <label class="check-item"><input type="checkbox" name="advanced" value="offline"><span><b>Dukungan offline / PWA</b><small>Akses konten tanpa koneksi, jika didukung</small></span></label>
+    </div>
+    <hr class="section-divider">
+    <div class="grid">
+     <div class="field"><label for="storageMode">Penyimpanan progres murid</label><select id="storageMode"><option value="local">Lokal pada perangkat / browser</option><option value="backend">Terpusat melalui backend dan database</option><option value="none">Tidak perlu penyimpanan progres</option><option value="recommend">Minta AI merekomendasikan pilihan</option></select><span class="hint">Penyimpanan terpusat memerlukan backend dan database; hosting statis saja tidak cukup.</span></div>
+     <div class="field"><label for="authMode">Akun / autentikasi murid</label><select id="authMode"><option value="none">Tidak perlu akun</option><option value="simple">Nama dan kelas sebagai identitas sesi</option><option value="login">Login murid dan guru</option><option value="recommend">Rekomendasikan berdasarkan kebutuhan</option></select></div>
+     <div class="field full"><label for="advancedNotes">Detail fitur pilihan</label><textarea id="advancedNotes" placeholder="Jelaskan aturan permainan, simulasi, laporan, integrasi, atau fitur lain yang diinginkan."></textarea></div>
+    </div>
+    <div class="actions" style="margin-top:20px"><button class="btn" data-goto="pedagogis">← Kembali</button><button class="btn primary" data-goto="hasil">Buat master prompt →</button></div>
+   </section>
+
+   <section class="panel" id="panel-hasil">
+    <div class="panel-head"><div><div class="kicker">Langkah 06</div><h2>Master prompt siap digunakan</h2><p>Prompt dihasilkan dalam dua format: satu instruksi komprehensif dan beberapa tahap pengembangan.</p></div><span class="badge green">Siap disalin</span></div>
+    <div id="validation" class="notice" style="margin-bottom:15px"></div>
+    <div class="metric-row">
+     <div class="metric"><strong id="outCp">0</strong><span>CP / Bab</span></div>
+     <div class="metric"><strong id="outTp">0</strong><span>TP / Subbab</span></div>
+     <div class="metric"><strong id="outIktp">0</strong><span>IKTP</span></div>
+     <div class="metric"><strong id="outQ">0</strong><span>Jumlah soal</span></div>
+    </div>
+    <div class="output-tabs">
+     <button class="output-tab active" data-output="full">Prompt lengkap</button>
+     <button class="output-tab" data-output="staged">Prompt bertahap</button>
+    </div>
+    <div id="fullOutput">
+     <div class="actions" style="margin-bottom:10px"><button class="btn primary" id="copyFull">Salin prompt lengkap</button><button class="btn" id="downloadFull">Unduh .TXT</button><button class="btn" id="downloadFullMd">Unduh .MD</button></div>
+     <textarea id="fullPrompt" class="output-area" spellcheck="false"></textarea>
+    </div>
+    <div id="stagedOutput" class="hidden">
+     <div class="notice">Jalankan Tahap 1 terlebih dahulu. Setelah AI menyelesaikan dan Anda menyetujui hasilnya, kirim prompt tahap berikutnya dalam percakapan/proyek yang sama.</div>
+     <div class="actions" style="margin:12px 0"><button class="btn" id="copyStages">Salin seluruh prompt bertahap</button><button class="btn" id="downloadStages">Unduh semua tahap .TXT</button></div>
+     <div id="stageCards" class="stage-list"></div>
+     <textarea id="stagedPrompt" class="output-area" spellcheck="false"></textarea>
+    </div>
+    <hr class="section-divider">
+    <div class="grid">
+     <div class="field"><label for="customPrompt">Edit manual prompt (opsional)</label><textarea id="customPrompt" placeholder="Tulis revisi manual di sini. Gunakan tombol di bawah untuk mengganti prompt lengkap dengan hasil edit ini."></textarea></div>
+     <div class="field"><label>Pengelolaan konfigurasi</label><div class="actions"><button class="btn" id="saveJson">Ekspor konfigurasi JSON</button><button class="btn" id="loadJson">Impor JSON</button><input id="jsonFile" class="hidden" type="file" accept=".json,application/json"></div><p class="hint">Konfigurasi JSON berisi isian formulir, struktur CP–TP–IKTP, dan pilihan fitur. Prompt dapat dibuat kembali setelah konfigurasi dibuka.</p><button class="btn soft" id="applyCustom" style="margin-top:10px">Terapkan edit manual ke prompt lengkap</button></div>
+    </div>
+    <div class="actions" style="margin-top:20px"><button class="btn" data-goto="opsional">← Kembali mengatur</button><button class="btn primary" id="regenerate">Perbarui prompt dari formulir</button></div>
+   </section>
+  </main>
+ </div>
+ <div class="footer">Generator Master Prompt MPI 2.0 · File mandiri · Data konfigurasi tersimpan di browser perangkat ini</div>
+</div>
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const fieldIds = ["subject","phase","className","school","teacher","year","mpiTitle","language","description","platform","complexity","delivery","hosting","logo","sourcePolicy","sourceNotes","qPerIktp","totalMode","quizTime","qSingle","qMultiple","qTf","qMatch","qShort","qEssay","cognitive","difficulty","feedback","evaluationMode","assessmentNotes","learningModel","learningPace","pedagogyNotes","storageMode","authMode","advancedNotes"];
+let model = {cps:[]};
+let activeOutput = "full";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const makeId = () => "x" + Math.random().toString(36).slice(2,9);
+function makeIktp(){return {id:makeId(),title:"",detail:""}}
+function makeTp(){return {id:makeId(),title:"",statement:"",iktps:[makeIktp()]}}
+function makeCp(){return {id:makeId(),title:"",statement:"",tps:[makeTp()]}}
+function ensureModel(){if(!model.cps.length)model.cps=[makeCp()]}
+function collectFields(){const o={};fieldIds.forEach(id=>{const e=$(id);o[id]=e?e.value:""});o.advanced=[...document.querySelectorAll('input[name="advanced"]:checked')].map(e=>e.value);return o}
+function applyFields(o={}){fieldIds.forEach(id=>{if(o[id]!==undefined && $(id))$(id).value=o[id]});document.querySelectorAll('input[name="advanced"]').forEach(e=>e.checked=(o.advanced||[]).includes(e.value))}
+function saveState(){try{localStorage.setItem("mpi_generator_v2_state",JSON.stringify({fields:collectFields(),model}));setSaveStatus()}catch(e){setSaveStatus("Penyimpanan browser tidak tersedia.")}}
+function setSaveStatus(msg){const el=$("saveStatus");if(el)el.textContent=msg||"Tersimpan otomatis di browser"}
+function loadState(){try{const raw=localStorage.getItem("mpi_generator_v2_state");if(raw){const d=JSON.parse(raw);if(d.fields)applyFields(d.fields);if(d.model&&Array.isArray(d.model.cps))model=d.model}}catch(e){}ensureModel();renderStructure();updateMetrics()}
+function renderStructure(){
+ const root=$("structureRoot");root.innerHTML="";
+ model.cps.forEach((cp,ci)=>{
+  const card=document.createElement("div");card.className="cp-card";
+  card.innerHTML=`<div class="card-top"><div><div class="card-title">BAB ${ci+1} · Capaian Pembelajaran (CP)</div><div class="card-count">${cp.tps.length} TP</div></div><div class="card-tools"><button class="btn small" data-act="dupCp" data-cp="${cp.id}">Duplikasi</button><button class="btn small danger" data-act="delCp" data-cp="${cp.id}">Hapus</button></div></div>
+  <div class="grid"><div class="field"><label>Judul Bab / label CP</label><input data-kind="cp" data-cp="${cp.id}" data-prop="title" type="text" value="${esc(cp.title)}" placeholder="Contoh: Algoritma dan Pemrograman"></div><div class="field"><label>Rumusan Capaian Pembelajaran (CP)</label><textarea data-kind="cp" data-cp="${cp.id}" data-prop="statement" placeholder="Masukkan rumusan CP sesuai dokumen kurikulum">${esc(cp.statement)}</textarea></div></div>
+  <div class="tps"></div><div class="actions" style="margin-top:12px"><button class="btn soft small" data-act="addTp" data-cp="${cp.id}">＋ Tambah Subbab / TP</button></div>`;
+  const tps=card.querySelector(".tps");
+  cp.tps.forEach((tp,ti)=>{
+   const t=document.createElement("div");t.className="tp-card";
+   t.innerHTML=`<div class="card-top"><div><div class="card-title">Subbab ${ci+1}.${ti+1} · Tujuan Pembelajaran (TP)</div><div class="card-count">${tp.iktps.length} IKTP</div></div><div class="card-tools"><button class="btn small" data-act="dupTp" data-cp="${cp.id}" data-tp="${tp.id}">Duplikasi</button><button class="btn small danger" data-act="delTp" data-cp="${cp.id}" data-tp="${tp.id}">Hapus</button></div></div>
+   <div class="grid"><div class="field"><label>Judul Subbab / topik TP</label><input data-kind="tp" data-cp="${cp.id}" data-tp="${tp.id}" data-prop="title" type="text" value="${esc(tp.title)}" placeholder="Contoh: Logika pemrograman"></div><div class="field"><label>Rumusan Tujuan Pembelajaran (TP)</label><textarea data-kind="tp" data-cp="${cp.id}" data-tp="${tp.id}" data-prop="statement" placeholder="Murid mampu ...">${esc(tp.statement)}</textarea></div></div>
+   <div class="iktps"></div><div class="actions" style="margin-top:10px"><button class="btn small soft" data-act="addIktp" data-cp="${cp.id}" data-tp="${tp.id}">＋ Tambah Anak Subbab / IKTP</button></div>`;
+   const iktps=t.querySelector(".iktps");
+   tp.iktps.forEach((ik,ii)=>{
+    const x=document.createElement("div");x.className="iktp-card";
+    x.innerHTML=`<div class="card-top"><div><div class="card-title">Indikator ${ci+1}.${ti+1}.${ii+1} · IKTP</div></div><div class="card-tools"><button class="btn small danger" data-act="delIktp" data-cp="${cp.id}" data-tp="${tp.id}" data-ik="${ik.id}">Hapus</button></div></div>
+    <div class="grid"><div class="field"><label>Rumusan indikator ketercapaian (IKTP)</label><input data-kind="ik" data-cp="${cp.id}" data-tp="${tp.id}" data-ik="${ik.id}" data-prop="title" type="text" value="${esc(ik.title)}" placeholder="Contoh: Mengidentifikasi urutan instruksi algoritma"></div><div class="field"><label>Detail / bukti ketercapaian (opsional)</label><input data-kind="ik" data-cp="${cp.id}" data-tp="${tp.id}" data-ik="${ik.id}" data-prop="detail" type="text" value="${esc(ik.detail)}" placeholder="Perilaku terukur atau bukti kinerja yang diharapkan"></div></div>`;
+    iktps.appendChild(x);
+   });
+   tps.appendChild(t);
+  });
+  root.appendChild(card);
+ });
+ updateMetrics();
+}
+function findCp(id){return model.cps.find(x=>x.id===id)}
+function findTp(cp,id){return cp?.tps.find(x=>x.id===id)}
+$("structureRoot").addEventListener("input",e=>{
+ const el=e.target;if(!el.dataset.kind)return;
+ const cp=findCp(el.dataset.cp);let obj;
+ if(el.dataset.kind==="cp")obj=cp;
+ else if(el.dataset.kind==="tp")obj=findTp(cp,el.dataset.tp);
+ else obj=findTp(cp,el.dataset.tp)?.iktps.find(x=>x.id===el.dataset.ik);
+ if(obj)obj[el.dataset.prop]=el.value;
+ updateMetrics();saveState();
+});
+$("structureRoot").addEventListener("click",e=>{
+ const b=e.target.closest("[data-act]");if(!b)return;
+ const {act,cp:cpid,tp:tpid,ik:ikid}=b.dataset;const cp=findCp(cpid);if(!cp)return;
+ if(act==="addTp")cp.tps.push(makeTp());
+ if(act==="addIktp"){const tp=findTp(cp,tpid);if(tp)tp.iktps.push(makeIktp())}
+ if(act==="delCp"){if(model.cps.length===1){alert("Minimal harus ada satu Bab/CP.");return}model.cps=model.cps.filter(x=>x.id!==cpid)}
+ if(act==="delTp"){if(cp.tps.length===1){alert("Minimal satu TP pada setiap CP.");return}cp.tps=cp.tps.filter(x=>x.id!==tpid)}
+ if(act==="delIktp"){const tp=findTp(cp,tpid);if(tp.iktps.length===1){alert("Minimal satu IKTP pada setiap TP.");return}tp.iktps=tp.iktps.filter(x=>x.id!==ikid)}
+ if(act==="dupCp"){const n=JSON.parse(JSON.stringify(cp));n.id=makeId();n.tps=n.tps.map(tp=>({...tp,id:makeId(),iktps:tp.iktps.map(ik=>({...ik,id:makeId()}))}));model.cps.splice(model.cps.indexOf(cp)+1,0,n)}
+ if(act==="dupTp"){const tp=findTp(cp,tpid);const n=JSON.parse(JSON.stringify(tp));n.id=makeId();n.iktps=n.iktps.map(ik=>({...ik,id:makeId()}));cp.tps.splice(cp.tps.indexOf(tp)+1,0,n)}
+ renderStructure();saveState();
+});
+$("addCp").addEventListener("click",()=>{model.cps.push(makeCp());renderStructure();saveState()});
+$("expandAll").addEventListener("click",()=>document.querySelectorAll("#structureRoot .cp-card,#structureRoot .tp-card").forEach(e=>e.classList.remove("collapsed")));
+$("collapseAll").addEventListener("click",()=>document.querySelectorAll("#structureRoot .cp-card,#structureRoot .tp-card").forEach(e=>e.classList.add("collapsed")));
+function counts(){let tp=0,ik=0;model.cps.forEach(c=>c.tps.forEach(t=>{tp++;ik+=t.iktps.length}));return {cp:model.cps.length,tp,ik}}
+function updateMetrics(){
+ const c=counts(),q=Math.max(0,Number($("qPerIktp")?.value||2))*c.ik;
+ ["countCp","outCp"].forEach(id=>{if($(id))$(id).textContent=c.cp});
+ ["countTp","outTp"].forEach(id=>{if($(id))$(id).textContent=c.tp});
+ ["countIktp","outIktp"].forEach(id=>{if($(id))$(id).textContent=c.ik});
+ if($("suggestedQ"))$("suggestedQ").textContent=q;
+ if($("suggestedTotal"))$("suggestedTotal").textContent=q;
+ const manual=["qSingle","qMultiple","qTf","qMatch","qShort","qEssay"].reduce((s,id)=>s+Math.max(0,Number($(id)?.value||0)),0);
+ if($("totalQuestions"))$("totalQuestions").textContent=manual;
+ const isSuggested=$("totalMode")?.value==="suggested";
+ if($("outQ"))$("outQ").textContent=isSuggested?q:manual;
+ if($("durationLabel"))$("durationLabel").textContent=$("quizTime")?.value||0;
+}
+function formData(){return collectFields()}
+function listStructure(){
+ return model.cps.map((cp,i)=>`### BAB ${i+1} / CP: ${cp.title||"[Judul belum diisi]"}\nRumusan CP: ${cp.statement||"[Rumusan CP belum diisi]"}\n${cp.tps.map((tp,j)=>`#### Subbab ${i+1}.${j+1} / TP: ${tp.title||"[Judul TP belum diisi]"}\nRumusan TP: ${tp.statement||"[Rumusan TP belum diisi]"}\n${tp.iktps.map((ik,k)=>`- IKTP ${i+1}.${j+1}.${k+1}: ${ik.title||"[Rumusan IKTP belum diisi]"}${ik.detail?` | Bukti/detail: ${ik.detail}`:""}`).join("\n")}`).join("\n\n")}`).join("\n\n");
+}
+const platformGuidance={
+ all:"Buat solusi yang portabel dan jelaskan varian implementasi yang realistis untuk Google AI Studio, Canva Code, Gemini Canvas, dan ChatGPT. Jangan mengklaim fitur yang tidak didukung platform. Bila satu platform memiliki keterbatasan, jelaskan alternatifnya dan tawarkan struktur ekspor/implementasi yang sesuai.",
+ aistudio:"Bangun proyek melalui Google AI Studio Build mode sesuai kapabilitas aktualnya. Berikan struktur file, komponen, dependensi, instruksi menjalankan, pengujian, dan cara deployment. Jangan menambahkan backend, API key, atau layanan berbayar tanpa menjelaskan kebutuhan, keamanan, dan konfigurasi yang diperlukan.",
+ canva:"Rancang sebagai pengalaman Canva Code yang fokus pada interaksi, visual, dan responsivitas. Jaga ruang lingkup agar realistis untuk lingkungan Canva. Jangan mengasumsikan akses bebas ke backend, database, filesystem, atau paket eksternal. Jika fitur memerlukan layanan luar, tandai sebagai integrasi opsional dan berikan alternatif tanpa backend.",
+ gemini:"Gunakan Gemini Canvas untuk menyusun, mempratinjau, dan menyempurnakan aplikasi/halaman interaktif sesuai kemampuan Canvas. Pecah implementasi menjadi komponen yang mudah diperiksa. Jelaskan jika diperlukan pemindahan kode atau platform lain untuk deployment atau penyimpanan terpusat.",
+ chatgpt:"Bertindaklah sebagai arsitek, perancang UI/UX, pendidik, dan pengembang. Susun spesifikasi serta kode secara bertahap bila proyek besar. Nyatakan file yang dibuat, cara menjalankan, menguji, dan men-deploy. Jangan mengklaim telah menjalankan atau menerbitkan proyek jika belum dilakukan."
+};
+function platformLabel(v){return ({all:"Universal / multi-platform",aistudio:"Google AI Studio Build mode",canva:"Canva Code",gemini:"Gemini Canvas",chatgpt:"ChatGPT"})[v]||v}
+function selectedAdvanced(){
+ const map={games:"Game edukasi",simulation:"Simulasi / laboratorium virtual",coding:"Editor kode / coding playground",flowchart:"Flowchart interaktif",adaptive:"Kuis adaptif",analytics:"Analitik hasil belajar",progress:"Progres dan portofolio murid",leaderboard:"Leaderboard / gamifikasi",video:"Video pembelajaran",worksheet:"E-LKPD interaktif",accessibility:"Aksesibilitas lanjutan",offline:"Dukungan offline / PWA"};
+ return (formData().advanced||[]).map(x=>map[x]).join(", ")||"Tidak ada fitur lanjutan yang dipilih";
+}
+function questionSpec(){
+ const f=formData(),manual={ "Pilihan ganda tunggal":f.qSingle,"Pilihan ganda kompleks":f.qMultiple,"Benar/salah":f.qTf,"Menjodohkan":f.qMatch,"Isian singkat":f.qShort,"Uraian":f.qEssay};
+ const total=Object.values(manual).reduce((s,v)=>s+Math.max(0,Number(v||0)),0);
+ const suggested=counts().ik*Math.max(0,Number(f.qPerIktp||0));
+ return {manual,total,suggested,chosen:f.totalMode==="suggested"?suggested:total};
+}
+function makeCommonSpec(){
+ const f=formData(),q=questionSpec(),c=counts();
+ const platform=platformLabel(f.platform);
+ const comp=({simple:"Sederhana",medium:"Menengah",advanced:"Lanjut"})[f.complexity];
+ const delivery=({web:"Aplikasi web responsif",prototype:"Prototipe interaktif",presentation:"Presentasi interaktif",flexible:"AI merekomendasikan format terbaik"})[f.delivery];
+ const hosting=({github:"GitHub Pages / hosting statis",canva:"Publikasi Canva",cloud:"Hosting web / cloud",local:"Penggunaan lokal/offline",unsure:"Belum ditentukan"})[f.hosting];
+ const modelName=({recommend:"AI memilih model sesuai karakter materi dan menjelaskan alasannya",pbl:"Problem-Based Learning",pjbl:"Project-Based Learning",inquiry:"Inquiry / Discovery Learning",cooperative:"Cooperative Learning",blended:"Blended Learning",mixed:"Kombinasi model yang relevan"})[f.learningModel];
+ const pace=({guided:"Terbimbing dengan petunjuk bertahap",independent:"Mandiri dengan navigasi fleksibel",adaptive:"Adaptif berdasarkan respons murid"})[f.learningPace];
+ const storage=({local:"lokal pada perangkat/browser",backend:"terpusat melalui backend dan database",none:"tidak menyimpan progres",recommend:"rekomendasikan berdasarkan kebutuhan"})[f.storageMode];
+ const auth=({none:"tanpa akun",simple:"identitas sesi berupa nama dan kelas",login:"login murid dan guru",recommend:"rekomendasikan berdasarkan kebutuhan"})[f.authMode];
+ const cognitive=({hots:"prioritaskan C4–C6, tetap berikan fondasi konsep sesuai kebutuhan",balanced:"seimbang C1–C6 sesuai tujuan dan karakter materi",basic:"C1–C3 lebih dominan sebagai fondasi",custom:"ajukan dan jelaskan proporsi C1–C6"})[f.cognitive];
+ const difficulty=({mixed:"campuran mudah, sedang, dan sulit",easy:"lebih banyak mudah",medium:"lebih banyak sedang",hard:"lebih banyak menantang"})[f.difficulty];
+ const feedback=({detailed:"pembahasan untuk setiap jawaban benar dan salah",brief:"umpan balik singkat beserta alasan",adaptive:"umpan balik adaptif yang menanggapi pola kesalahan"})[f.feedback];
+ const evalMode=({practice:"mode latihan dengan kesempatan mengulang",test:"mode evaluasi dengan batas waktu dan pengumpulan",both:"mode latihan dan evaluasi"})[f.evaluationMode];
+ return `# MASTER PROMPT MPI — ${f.mpiTitle||"[Judul MPI]"}\n\n## A. PERAN DAN HASIL YANG DIMINTA\nBertindaklah sebagai tim multidisiplin yang terdiri atas ahli kurikulum dan pembelajaran, instructional designer, ahli multimedia pembelajaran interaktif (MPI), UI/UX designer, pengembang perangkat lunak, serta penguji kualitas. Rancang dan kembangkan ${delivery.toLowerCase()} Multimedia Pembelajaran Interaktif yang lengkap, akurat, menarik, mudah digunakan, dan benar-benar mendukung pencapaian tujuan pembelajaran.\n\nTarget platform AI: ${platform}. Tingkat kompleksitas: ${comp}. Rencana publikasi: ${hosting}.\nInstruksi khusus platform: ${platformGuidance[f.platform]}\n\n## B. IDENTITAS DAN KONTEKS\n- Mata pelajaran: ${f.subject||"[Belum diisi]"}\n- Fase/jenjang: ${f.phase||"[Belum diisi]"}\n- Kelas: ${f.className||"[Belum diisi]"}\n- Satuan pendidikan: ${f.school||"[Belum diisi]"}\n- Guru: ${f.teacher||"[Belum diisi]"}\n- Tahun ajaran: ${f.year||"[Belum diisi]"}\n- Judul/tema MPI: ${f.mpiTitle||"[Belum diisi]"}\n- Bahasa: ${f.language}\n- Logo sekolah: ${f.logo||"Belum tersedia; sediakan placeholder yang mudah diganti."}\n- Deskripsi/konteks: ${f.description||"Tidak ada catatan tambahan."}\n\n## C. STRUKTUR KURIKULUM DAN TUJUAN\nGunakan struktur berikut secara persis sebagai kerangka pengorganisasian. Pertahankan perbedaan antara judul/topik dan rumusan kompetensi. Jangan menyamakan label Bab/CP, Subbab/TP, dan Anak Subbab/IKTP dengan nomenklatur resmi lain di luar konteks yang saya berikan.\n${listStructure()}\n\nJumlah struktur: ${c.cp} Bab/CP, ${c.tp} Subbab/TP, ${c.ik} Anak Subbab/IKTP.\n\n## D. SUMBER DAN AKURASI MATERI\nKebijakan sumber: ${{strict:"Dokumen yang saya lampirkan merupakan sumber utama. Jangan mengarang atau mengklaim isi yang tidak ditemukan.",guided:"Gunakan dokumen lampiran sebagai sumber utama. Referensi tambahan hanya boleh dipakai jika tepercaya dan ditandai jelas.",open:"Gunakan sumber lampiran serta pengetahuan/referensi tepercaya; verifikasi fakta dan tandai sumber eksternal."}[f.sourcePolicy]}\nCatatan sumber yang akan dilampirkan: ${f.sourceNotes||"Dokumen sumber akan diberikan bersama prompt ini."}\nSaya akan melampirkan materi sumber (misalnya PDF, DOCX, PPTX, gambar, tabel, diagram, atau dokumen pendukung). Periksa seluruh bagian yang relevan, termasuk teks, tabel, rumus, ilustrasi, bagan, dan keterangan gambar. Jangan menyatakan sudah membaca dokumen yang belum benar-benar tersedia. Jika ada halaman atau bagian yang tidak terbaca, sebutkan dengan jelas dan minta sumber pengganti atau tandai kekosongannya. Pertahankan terminologi, urutan, dan kedalaman yang didukung sumber. Pisahkan informasi dari sumber, pengetahuan tambahan, dan asumsi.\n\n## E. PEMETAAN INSTRUKSIONAL WAJIB\nBuat matriks keterlacakan untuk setiap IKTP yang sekurang-kurangnya memuat: CP induk, TP induk, rumusan IKTP, konsep/prasyarat, materi inti, contoh/konteks, aktivitas memahami, aktivitas mengaplikasi, aktivitas merefleksi, bentuk asesmen, nomor/label soal, kriteria keberhasilan, serta remedial/pengayaan. Pastikan setiap materi, aktivitas, dan soal mengukur tujuan yang tepat. Jangan membuat soal atau aktivitas yang tidak memiliki keterkaitan dengan CP/TP/IKTP.\n\n## F. STANDAR PEDAGOGIS INTI (WAJIB)\n1. Terapkan pembelajaran mendalam (Deep Learning): berkesadaran, bermakna, dan menggembirakan.\n2. Hadirkan pengalaman belajar memahami, mengaplikasi, dan merefleksi secara eksplisit.\n3. Gunakan pendekatan/model ${modelName}.\n4. Atur kemandirian belajar: ${pace}.\n5. Terapkan TPACK, constructive alignment, dan prinsip desain instruksional yang sesuai.\n6. Bangun aktivitas HOTS dan keterampilan 4C (critical thinking, creativity, communication, collaboration) secara relevan, bukan sekadar mencantumkan istilah.\n7. Integrasikan literasi dan numerasi sesuai karakter mata pelajaran dan materi.\n8. Sertakan diferensiasi proses, konten, atau dukungan belajar yang realistis tanpa memberi label negatif pada murid.\n9. Berikan umpan balik yang jelas, spesifik, membangun, dan menjelaskan alasan.\n10. Sediakan remedial dan pengayaan yang ditautkan ke IKTP yang belum/sudah dikuasai.\n11. Akhiri unit dengan refleksi murid dan rangkuman capaian belajar.\n12. Perhatikan beban kognitif, segmentasi informasi, konsistensi istilah, keterbacaan, dan prinsip multimedia.\n\n## G. MATERI DAN AKTIVITAS PER UNIT\nUntuk setiap TP/IKTP, susun materi dengan urutan logis: apersepsi/pertanyaan pemantik, tujuan, prasyarat, penjelasan konsep, contoh konkret, ilustrasi/diagram bila mendukung, miskonsepsi umum, aktivitas interaktif, latihan formatif dengan pembahasan, penerapan kontekstual, refleksi, rangkuman, dan tindak lanjut. Gunakan bahasa sesuai usia/jenjang murid. Materi harus cukup lengkap untuk belajar mandiri, tetapi tidak bertele-tele. Jangan memaksakan media atau game jika tidak menambah nilai belajar.\n\n## H. KUIS DAN EVALUASI\nMetode jumlah: ${f.totalMode==="suggested"?"rekomendasi berdasarkan IKTP":"jumlah manual"}.\n- Pilihan ganda tunggal: ${q.manual["Pilihan ganda tunggal"]}\n- Pilihan ganda kompleks: ${q.manual["Pilihan ganda kompleks"]}\n- Benar/salah: ${q.manual["Benar/salah"]}\n- Menjodohkan: ${q.manual["Menjodohkan"]}\n- Isian singkat: ${q.manual["Isian singkat"]}\n- Uraian: ${q.manual["Uraian"]}\n- Total manual: ${q.total}\n- Alokasi saran: ${f.qPerIktp} soal per IKTP × ${c.ik} IKTP = ${q.suggested} soal.\n- Total yang diminta sesuai mode: ${q.chosen} soal.\n- Durasi evaluasi: ${f.quizTime} menit.\n- Kognitif: ${cognitive}.\n- Kesulitan: ${difficulty}.\n- Umpan balik: ${feedback}.\n- Mode pengerjaan: ${evalMode}.\nKetentuan: sebar soal secara proporsional ke seluruh CP/TP/IKTP; jika mode jumlah berbasis IKTP dipilih, tentukan distribusi antarjenis soal yang masuk akal dan tampilkan distribusi final sebelum implementasi; beri label keterkaitan IKTP pada setiap soal; hindari pengulangan, ambiguitas, petunjuk jawaban tidak sengaja, dan opsi pengecoh yang tidak masuk akal. Setiap butir harus memiliki kunci, alasan jawaban, level kognitif, kesulitan, indikator, dan skor/rubrik. Pastikan jumlah soal dan aturan penskoran konsisten; jika total skor bukan 100, jelaskan normalisasi atau bobotnya. Untuk soal kompleks, nyatakan kriteria seluruh jawaban benar dan aturan skor parsial. Untuk uraian, sediakan rubrik analitik.\nKetentuan tambahan asesmen: ${f.assessmentNotes||"Tidak ada."}\n\n## I. DESAIN MPI DAN PENGALAMAN PENGGUNA\nBuat antarmuka yang profesional, konsisten, ramah murid, modern, dan responsif pada HP, tablet, serta desktop. Sediakan beranda yang menjelaskan tujuan dan alur belajar; navigasi yang jelas; penanda progres; menu materi per CP/TP; area aktivitas; kuis; evaluasi; hasil; dan profil/kredit jika relevan. Gunakan hirarki visual yang baik, kontras memadai, tipografi mudah dibaca, ruang kosong proporsional, ikon konsisten, dan animasi seperlunya. Sediakan mode terang/gelap yang benar-benar mengubah seluruh komponen jika platform mendukung. Kontrol harus memiliki fungsi nyata, bukan dekorasi. Pastikan navigasi keyboard, label kontrol, pesan kesalahan, dan fokus terlihat.\n\n## J. FITUR LANJUTAN TERPILIH\nFitur yang dipilih: ${selectedAdvanced()}.\nDetail permintaan: ${f.advancedNotes||"Tidak ada detail tambahan."}\nImplementasikan hanya fitur terpilih. Untuk fitur yang memerlukan integrasi eksternal, API, backend, database, autentikasi, penyimpanan server, atau layanan berbayar, jelaskan arsitektur, prasyarat, risiko keamanan, biaya/ketergantungan, dan alternatif yang lebih sederhana. Jangan membuat klaim penyimpanan terpusat pada aplikasi statis tanpa backend.\n- Penyimpanan progres murid: ${storage}.\n- Identitas/autentikasi: ${auth}.\n\n## K. ARSITEKTUR, TEKNIS, DAN KETERBATASAN\nPilih arsitektur paling sederhana yang memenuhi kebutuhan. Hormati batasan platform ${platform}. Jangan menambahkan teknologi atau dependensi yang tidak diperlukan. Jika menghasilkan aplikasi web, pisahkan komponen secara masuk akal, gunakan nama variabel yang jelas, validasi input, tangani kondisi kosong/error, dan hindari menyimpan rahasia/API key di kode frontend. Untuk hosting statis, pastikan aplikasi dapat dibangun dan dijalankan tanpa backend; tandai secara eksplisit fitur yang tidak mungkin berjalan tanpa layanan tambahan. Sertakan struktur file, instruksi instalasi/preview/build/deploy, daftar dependensi, dan konfigurasi yang perlu diganti.\n\n## L. PENGUJIAN DAN KRITERIA PENERIMAAN\nLakukan pemeriksaan sekurang-kurangnya: seluruh tautan/navigasi bekerja; tiap tombol berfungsi; isi CP–TP–IKTP lengkap dan konsisten; tidak ada materi/soal tanpa keterlacakan; kuis menghitung nilai dengan benar; timer dan pengumpulan bekerja bila digunakan; tampilan HP/tablet/desktop rapi; mode terang/gelap konsisten; tidak ada teks terpotong; tidak ada error console yang diketahui; data tersimpan sesuai desain; dan instruksi deployment dapat diikuti. Buat checklist uji serta catat hal yang belum dapat diuji. Jangan mengklaim pengujian berhasil jika belum dijalankan.\n\n## M. CARA KERJA DAN HASIL YANG HARUS DISERAHKAN\n1. Mulai dengan menganalisis sumber dan merangkum ruang lingkup serta kekurangan data. Jangan langsung mengarang bagian yang belum jelas.\n2. Sajikan rancangan sitemap, alur pengguna, matriks CP–TP–IKTP, peta materi-aktivitas-asesmen, dan rancangan UI.\n3. Setelah rancangan konsisten, implementasikan sesuai kapabilitas platform dan kompleksitas yang dipilih.\n4. Berikan hasil yang dapat digunakan, bukan sekadar mockup, kecuali platform/lingkungan membatasi dan keterbatasannya dijelaskan.\n5. Sertakan kode/file, instruksi menjalankan dan publikasi, checklist pengujian, serta daftar hal yang harus saya lengkapi.\n6. Utamakan ketepatan pedagogis, akurasi sumber, keterpakaian, aksesibilitas, dan kestabilan dibanding banyaknya efek visual.\n\nMulailah dengan Tahap analisis kebutuhan dan pemeriksaan materi sumber.`;
+}
+function makeStages(){
+ const full=makeCommonSpec();
+ return [
+  {title:"Tahap 1 — Analisis sumber dan desain instruksional",desc:"Menganalisis materi, CP–TP–IKTP, peta keterlacakan, asesmen, dan rancangan pengalaman belajar.",text:`Berdasarkan master spesifikasi berikut, kerjakan HANYA tahap analisis dan perancangan. Jangan mulai membuat seluruh kode terlebih dahulu. Periksa file sumber yang saya lampirkan, identifikasi bagian yang terbaca/tidak terbaca, buat ringkasan terstruktur, petakan CP–TP–IKTP ke materi, aktivitas dan asesmen, tandai informasi yang belum tersedia, lalu usulkan sitemap, alur pengguna, rancangan UI/UX, dan kriteria penerimaan. Minta persetujuan saya sebelum masuk tahap implementasi.\n\n${full}`},
+  {title:"Tahap 2 — Kerangka aplikasi dan desain UI/UX",desc:"Membangun kerangka navigasi, halaman, komponen dasar, dan sistem desain.",text:`Gunakan hasil Tahap 1 yang telah disetujui. Bangun kerangka aplikasi dan UI/UX: sistem desain, navigasi, halaman beranda, struktur materi CP–TP, komponen umum, responsivitas, aksesibilitas, dan tema terang/gelap bila didukung. Pastikan setiap elemen interaktif memiliki fungsi yang direncanakan. Jangan mengubah isi kurikulum yang telah disepakati tanpa alasan. Tampilkan file yang dibuat/diubah dan cara mempratinjaunya.\n\nKonteks proyek:\n${full}`},
+  {title:"Tahap 3 — Materi dan aktivitas pembelajaran",desc:"Mengembangkan materi yang tervalidasi sumber dan aktivitas memahami–mengaplikasi–merefleksi.",text:`Lanjutkan proyek yang sama. Implementasikan materi dan aktivitas belajar untuk seluruh CP, TP, dan IKTP berdasarkan dokumen sumber yang telah dianalisis. Sertakan tujuan, apersepsi, konsep, contoh, ilustrasi yang relevan, miskonsepsi, aktivitas memahami–mengaplikasi–merefleksi, latihan formatif dengan umpan balik, rangkuman, remedial, dan pengayaan. Pastikan keterlacakan setiap konten terhadap IKTP. Jangan mengisi kekosongan sumber dengan klaim tanpa penanda.\n\nKonteks proyek:\n${full}`},
+  {title:"Tahap 4 — Kuis, evaluasi, dan umpan balik",desc:"Mengimplementasikan bank soal, aturan skor, evaluasi, hasil, dan pemetaan capaian.",text:`Lanjutkan proyek yang sama. Implementasikan kuis/evaluasi berdasarkan spesifikasi asesmen yang disepakati. Validasi jumlah soal, kunci, pembahasan, tingkat kognitif, tingkat kesulitan, skor/rubrik, timer jika digunakan, pengacakan jika diminta, pencegahan pengumpulan ganda jika relevan, ringkasan hasil, dan capaian per IKTP. Buat pengujian kasus normal, batas, dan kesalahan. Jangan mengubah komposisi soal tanpa persetujuan.\n\nKonteks proyek:\n${full}`},
+  {title:"Tahap 5 — Integrasi fitur opsional dan penyimpanan",desc:"Mengintegrasikan hanya fitur lanjutan yang dipilih serta menguji ketergantungan teknis.",text:`Lanjutkan proyek yang sama. Integrasikan fitur lanjutan yang dipilih saja. Pastikan penyimpanan, akun, analitik, simulasi, atau integrasi luar sesuai arsitektur dan kemampuan platform. Jangan mengklaim backend/database tersedia bila belum dibangun dan dikonfigurasi. Berikan langkah konfigurasi dan alternatif bila ada batasan platform.\n\nKonteks proyek:\n${full}`},
+  {title:"Tahap 6 — Audit, pengujian, dan deployment",desc:"Melakukan pemeriksaan akhir, memperbaiki masalah, dan menyiapkan publikasi.",text:`Lakukan audit menyeluruh pada proyek MPI yang telah dibuat. Periksa akurasi konten dan keterlacakan CP–TP–IKTP, seluruh navigasi dan tombol, perhitungan asesmen, penyimpanan, responsivitas, aksesibilitas, mode tema, performa, error console, keamanan dasar, dan alur deployment. Perbaiki masalah yang ditemukan. Laporkan hasil uji dengan status lulus/gagal/belum diuji, daftar file final, dependensi, cara menjalankan/build, dan langkah publikasi untuk target ${formData().hosting}. Jangan menyatakan deploy atau test berhasil bila belum benar-benar dilakukan.`
+  }
+ ];
+}
+function validate(){
+ const f=formData(),issues=[];
+ if(!f.subject.trim())issues.push("Mata pelajaran belum diisi.");
+ if(!f.school.trim())issues.push("Nama sekolah belum diisi.");
+ if(!f.mpiTitle.trim())issues.push("Judul/tema MPI belum diisi.");
+ if(model.cps.some(c=>!c.title.trim()||!c.statement.trim()))issues.push("Masih ada Bab/CP yang judul atau rumusannya kosong.");
+ model.cps.forEach((c,i)=>c.tps.forEach((t,j)=>{if(!t.title.trim()||!t.statement.trim())issues.push(`TP pada Bab ${i+1} urutan ${j+1} belum lengkap.`);if(t.iktps.some(x=>!x.title.trim()))issues.push(`Ada IKTP kosong pada Bab ${i+1}, TP ${j+1}.`)}));
+ return issues;
+}
+function generate(){
+ const issues=validate(),q=questionSpec(),c=counts();
+ $("validation").innerHTML=issues.length?`<strong>Perlu ditinjau (${issues.length} catatan):</strong><ul>${issues.slice(0,8).map(x=>`<li>${esc(x)}</li>`).join("")}</ul><span>Prompt tetap dapat digunakan, tetapi lengkapi data agar hasil lebih akurat.</span>`:`<strong>Struktur dasar terisi.</strong> Tetap periksa kembali rumusan CP, TP, IKTP, jumlah soal, dan sumber dokumen sebelum menjalankan prompt.`;
+ $("outCp").textContent=c.cp;$("outTp").textContent=c.tp;$("outIktp").textContent=c.ik;$("outQ").textContent=q.chosen;
+ $("fullPrompt").value=makeCommonSpec();
+ const stages=makeStages();$("stagedPrompt").value=stages.map((s,i)=>`========================================\n${s.title}\n========================================\n${s.text}`).join("\n\n\n");
+ $("stageCards").innerHTML=stages.map((s,i)=>`<div class="stage-card"><div><strong>${s.title}</strong><span>${s.desc}</span></div><button class="btn small soft" data-stage="${i}">Lihat / salin</button></div>`).join("");
+ $("customPrompt").value="";setSaveStatus("Prompt berhasil diperbarui");
+}
+function download(name,content,type="text/plain;charset=utf-8"){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+function copy(text){if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(text).then(()=>alert("Teks berhasil disalin."));const t=document.createElement("textarea");t.value=text;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove();alert("Teks disalin.")}
+function switchPanel(name){document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id==="panel-"+name));document.querySelectorAll(".navbtn").forEach(b=>b.classList.toggle("active",b.dataset.panel===name));if(name==="hasil")generate();window.scrollTo({top:0,behavior:"smooth"})}
+document.querySelectorAll(".navbtn").forEach(b=>b.addEventListener("click",()=>switchPanel(b.dataset.panel)));
+document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>switchPanel(b.dataset.goto)));
+document.querySelectorAll("input,select,textarea").forEach(e=>{e.addEventListener("input",()=>{updateMetrics();saveState()});e.addEventListener("change",()=>{updateMetrics();saveState()})});
+document.querySelectorAll(".output-tab").forEach(b=>b.addEventListener("click",()=>{activeOutput=b.dataset.output;document.querySelectorAll(".output-tab").forEach(x=>x.classList.toggle("active",x===b));$("fullOutput").classList.toggle("hidden",activeOutput!=="full");$("stagedOutput").classList.toggle("hidden",activeOutput!=="staged")}));
+$("copyFull").addEventListener("click",()=>copy($("fullPrompt").value));
+$("downloadFull").addEventListener("click",()=>download("Master-Prompt-MPI-Lengkap.txt",$("fullPrompt").value));
+$("downloadFullMd").addEventListener("click",()=>download("Master-Prompt-MPI-Lengkap.md",$("fullPrompt").value,"text/markdown;charset=utf-8"));
+$("copyStages").addEventListener("click",()=>copy($("stagedPrompt").value));
+$("downloadStages").addEventListener("click",()=>download("Master-Prompt-MPI-Bertahap.txt",$("stagedPrompt").value));
+$("stageCards").addEventListener("click",e=>{const b=e.target.closest("[data-stage]");if(!b)return;const s=makeStages()[Number(b.dataset.stage)];$("stagedPrompt").value=s.text;copy(s.text)});
+$("applyCustom").addEventListener("click",()=>{if(!$("customPrompt").value.trim()){alert("Kolom edit manual masih kosong.");return}$("fullPrompt").value=$("customPrompt").value;alert("Edit manual diterapkan pada prompt lengkap.")});
+$("regenerate").addEventListener("click",generate);
+$("saveJson").addEventListener("click",()=>{const d={format:"MPI_GENERATOR_V2",exportedAt:new Date().toISOString(),fields:collectFields(),model};download("Konfigurasi-MPI-v2.json",JSON.stringify(d,null,2),"application/json;charset=utf-8")});
+$("loadJson").addEventListener("click",()=>$("jsonFile").click());
+$("jsonFile").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;try{const d=JSON.parse(await file.text());if(!d.fields||!d.model||!Array.isArray(d.model.cps))throw new Error("Format konfigurasi tidak dikenali.");applyFields(d.fields);model=d.model;ensureModel();renderStructure();saveState();generate();alert("Konfigurasi berhasil dibuka.");}catch(err){alert("Gagal membuka JSON: "+err.message)}e.target.value=""});
+["qPerIktp","totalMode","qSingle","qMultiple","qTf","qMatch","qShort","qEssay"].forEach(id=>$(id).addEventListener("input",updateMetrics));
+loadState();
+$("year").value=$("year").value||"2026/2027";
+setSaveStatus();
+})();
+</script>
+</body>
+</html>
